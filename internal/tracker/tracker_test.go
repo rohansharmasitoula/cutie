@@ -28,6 +28,8 @@ func clickUpServer(t *testing.T, userFails *int) *httptest.Server {
 			fmt.Fprint(w, `{"user":{"id":7}}`)
 		case "/team":
 			fmt.Fprint(w, `{"teams":[{"id":"90"}]}`)
+		case "/team/90/space":
+			fmt.Fprint(w, `{"spaces":[{"id":"S1","name":"Product"}]}`)
 		case "/team/90/task":
 			if got := r.URL.Query().Get("assignees[]"); got != "7" {
 				t.Errorf("assignees[] = %q, want your user ID 7", got)
@@ -43,7 +45,7 @@ func clickUpServer(t *testing.T, userFails *int) *httptest.Server {
 					"status":   map[string]any{"status": "in progress", "type": "custom"},
 					"priority": map[string]any{"id": "2", "priority": "high"}, "date_updated": "1765800000000",
 					"list": map[string]any{"id": "L1", "name": "Billing"}, "folder": map[string]any{"id": "F1", "name": "hidden", "hidden": true},
-					"space": map[string]any{"id": "S1", "name": "Product"}, "tags": []any{map[string]any{"name": "backend"}},
+					"space": map[string]any{"id": "S1"}, "tags": []any{map[string]any{"name": "backend"}}, // tasks carry no space name
 				}
 				tasks[1]["custom_id"] = "DEV-42"
 			} else {

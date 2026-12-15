@@ -19,9 +19,11 @@ type ClickUpFetcher struct {
 	base  string // https://api.clickup.com/api/v2; tests point it at a fake server
 	http  *http.Client
 
-	// Who you are and your workspaces, read on the first poll that succeeds.
-	user  int
-	teams []string
+	// Who you are, your workspaces and their spaces' names (tasks carry only the space
+	// ID), read on the first poll that succeeds.
+	user   int
+	teams  []string
+	spaces map[string]string // space ID → name
 }
 
 func NewClickUp(token string) *ClickUpFetcher {
@@ -36,7 +38,8 @@ func (c *ClickUpFetcher) get(path string, q url.Values, out any) error {
 	return call(c.http, ClickUp, http.MethodGet, u, c.token, nil, out)
 }
 
-// who reads your user ID and workspace IDs once; a failed read is retried next poll.
+// who reads your user ID, workspace IDs and space names once; a failed read is retried
+// next poll. Spaces made later show by ID only until cutie restarts.
 func (c *ClickUpFetcher) who() error {
 	if c.user != 0 {
 		return nil
@@ -57,9 +60,18 @@ func (c *ClickUpFetcher) who() error {
 	if err := c.get("/team", nil, &t); err != nil {
 		return err
 	}
-	c.teams = nil
+	c.teams, c.spaces = nil, map[string]string{}
 	for _, x := range t.Teams {
 		c.teams = append(c.teams, x.ID)
+		var s struct {
+			Spaces []clickUpPlace `json:"spaces"`
+		}
+		if err := c.get(fmt.Sprintf("/team/%s/space", x.ID), nil, &s); err != nil {
+			return err
+		}
+		for _, sp := range s.Spaces {
+			c.spaces[sp.ID] = sp.Name
+		}
 	}
 	c.user = u.User.ID
 	return nil
@@ -125,7 +137,7 @@ func (c *ClickUpFetcher) Tasks() ([]Task, error) {
 			}
 			for _, r := range res.Tasks {
 				if r.Status.Type != "done" && r.Status.Type != "closed" {
-					out = append(out, convertClickUp(r))
+					out = append(out, convertClickUp(r, c.spaces[r.Space.ID]))
 				}
 			}
 			if res.LastPage || len(res.Tasks) < 100 {
@@ -136,7 +148,8 @@ func (c *ClickUpFetcher) Tasks() ([]Task, error) {
 	return out, nil
 }
 
-func convertClickUp(r clickUpTask) Task {
+// convertClickUp makes a Task of r, whose space is called space.
+func convertClickUp(r clickUpTask, space string) Task {
 	t := Task{
 		Source: ClickUp, ID: r.ID, Ref: "CU-" + r.ID, Title: r.Name, URL: r.URL,
 		Status: r.Status.Status, Started: r.Status.Type == "custom",
@@ -155,11 +168,15 @@ func convertClickUp(r clickUpTask) Task {
 	for _, tag := range r.Tags {
 		t.Labels = append(t.Labels, tag.Name)
 	}
-	t.Places = []string{r.List.ID, r.List.Name}
+	places := []string{r.List.ID, r.List.Name}
 	if !r.Folder.Hidden {
-		t.Places = append(t.Places, r.Folder.ID, r.Folder.Name)
+		places = append(places, r.Folder.ID, r.Folder.Name)
 	}
-	t.Places = append(t.Places, r.Space.ID, r.Space.Name)
+	for _, p := range append(places, r.Space.ID, space) {
+		if p != "" {
+			t.Places = append(t.Places, p)
+		}
+	}
 	return t
 }
 
