@@ -5,6 +5,22 @@ import (
 	"testing"
 )
 
+// A review whose author's account was deleted comes back with a null author; it must not
+// crash the refresh, and a real reviewer's verdict next to it still counts.
+func TestConvertDeletedReviewAuthor(t *testing.T) {
+	payload := `{"author":{"__typename":"User","login":"you"},"reviews":{"nodes":[
+		{"state":"APPROVED","author":null,"submittedAt":"2026-12-01T10:00:00Z"},
+		{"state":"CHANGES_REQUESTED","author":{"__typename":"User","login":"maya"},"submittedAt":"2026-12-01T11:00:00Z"}]}}`
+	var raw rawPR
+	if err := json.Unmarshal([]byte(payload), &raw); err != nil {
+		t.Fatal(err)
+	}
+	got := convert(raw, "you", true, false)
+	if want := "2026-12-01T11:00:00Z"; got.LastFeedback.UTC().Format("2006-01-02T15:04:05Z") != want {
+		t.Fatalf("LastFeedback=%v, want maya's review at %s", got.LastFeedback, want)
+	}
+}
+
 func TestListReviewerCompleteness(t *testing.T) {
 	cases := []struct {
 		name, payload string

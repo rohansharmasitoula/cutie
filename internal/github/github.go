@@ -612,6 +612,9 @@ func convert(r rawPR, me string, mine, requested bool) PR {
 	// before the APPROVED one, and many reviewers post an "LGTM" comment after approving.
 	approved := map[string]bool{}
 	for _, rv := range r.Reviews.Nodes { // oldest first, so the last verdict wins
+		if rv.Author == nil { // a deleted account's review has no author
+			continue
+		}
 		switch rv.State {
 		case "APPROVED":
 			approved[rv.Author.Login] = true

@@ -4,6 +4,10 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+
+- cutie no longer crashes on start when a PR has a review from a deleted GitHub account.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added
