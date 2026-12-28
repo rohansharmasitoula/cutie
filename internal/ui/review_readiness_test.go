@@ -97,6 +97,19 @@ func TestQQueuesAndOnlyASecondCtrlCQuits(t *testing.T) {
 	if _, cmd = ctrlC(m); !quits(cmd) {
 		t.Fatal("two ctrl+c in a row must quit")
 	}
+
+	// Clicking the footer's quit hint is a ctrl+c.
+	m.width, m.quitUntil = 240, time.Time{}
+	hints := ansi.Strip(m.keyHints())
+	click := tea.MouseMsg{X: 1 + ansi.StringWidth(hints[:strings.LastIndex(hints, "quit")]), Y: headerH + m.mainH() + 1,
+		Button: tea.MouseButtonLeft, Action: tea.MouseActionPress}
+	next, cmd := m.Update(click)
+	if m = next.(model); quits(cmd) || !m.quitArmed() {
+		t.Fatal("the first click on quit must only ask")
+	}
+	if _, cmd = m.Update(click); !quits(cmd) {
+		t.Fatal("a second click on quit must quit")
+	}
 }
 
 func TestDemoApprovalRequiresConfirmationAndUpdatesQueue(t *testing.T) {

@@ -110,6 +110,10 @@ func (m *model) openEvent(i int) {
 		}
 		return
 	}
+	if e.Copy != "" {
+		m.copyText(e.Copy)
+		return
+	}
 	m.setStatus("This event has no destination", false)
 }
 
@@ -229,6 +233,8 @@ func keyMessage(k string) tea.KeyMsg {
 		return tea.KeyMsg{Type: tea.KeySpace}
 	case "esc":
 		return tea.KeyMsg{Type: tea.KeyEsc}
+	case "ctrl+c":
+		return tea.KeyMsg{Type: tea.KeyCtrlC}
 	default:
 		return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)}
 	}

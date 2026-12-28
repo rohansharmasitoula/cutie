@@ -297,7 +297,7 @@ func (m model) headerBar() string {
 		alerts = append(alerts, warn.Render("⏸ "+what+" paused"))
 	}
 	if m.latest != "" {
-		alerts = append(alerts, good.Bold(true).Render("⬆ "+m.latest+" available · ? shows how"))
+		alerts = append(alerts, good.Bold(true).Render("⬆ "+m.latest+" available · ? shows how · c copies it"))
 	}
 	load := ""
 	if s := m.sys; s != nil {
@@ -352,6 +352,8 @@ func (m model) footer() string {
 		case time.Since(m.statusAt) < 6*time.Second:
 			if len(m.events) > 0 && m.status == m.events[0].Text && (m.events[0].Key != "" || m.events[0].Agent != "") {
 				line1 = dim.Render(" " + m.status + " · click to open")
+			} else if len(m.events) > 0 && m.status == m.events[0].Text && m.events[0].Copy != "" {
+				line1 = dim.Render(" " + m.status + " · click to copy")
 			} else {
 				line1 = dim.Render(" " + m.status)
 			}
@@ -748,9 +750,8 @@ func waitStyle(d time.Duration) lipgloss.Style {
 
 func (m model) detail(w int) (string, []string) {
 	if m.help {
-		if m.latest != "" {
-			update := []string{good.Bold(true).Render("⬆ cutie " + m.latest + " is out"), "  " + updateHint(m.cfg.ReleaseBuild), ""}
-			return "Help", append(update, helpLines()...)
+		if update := m.updateLines(); update != nil {
+			return "Help", append(append(update, ""), helpLines()...)
 		}
 		return "Help", helpLines()
 	}
@@ -862,6 +863,7 @@ func helpLines() []string {
 		{"m", "review mode of the PR: copilot waits for your OK, autopilot posts, approves / requests changes and opens follow-up issues (works mid-review)"},
 		{"o", "open the PR, issue or task in the browser"},
 		{"y / Y", "copy the PR's link / a Markdown link [title](url)"},
+		{"c", "copy the update command (or download link) when a newer cutie is out"},
 		{"tab, 1–5", "Mine / Review, then Issues / ClickUp / Linear as CUTIE_TRACKERS turns them on"},
 		{"/", "filter by text (esc clears)"},
 		{"s", "sort: urgent → updated → waiting"},
