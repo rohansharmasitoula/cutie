@@ -4,12 +4,14 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
-### Fixed
-
-- cutie no longer crashes on start when a PR has a review from a deleted GitHub account.
 ### Added
 
 - `y` copies the selected PR's link and `Y` copies it as a Markdown link `[title](url)`; both are listed in the PR's actions (`A`).
+
+### Fixed
+
+- cutie no longer crashes on start when a PR has a review from a deleted GitHub account.
+- The message about a newer cutie could not be selected or copied. `c`, or a click on it in the help, the history or the footer, now copies the update command, or the download link for a release binary.
 
 ## [0.5.0] - 2026-12-22
 
