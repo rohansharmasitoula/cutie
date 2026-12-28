@@ -66,7 +66,7 @@ func (m model) panelDetail(w int) (string, []string) {
 						if !it.pr.IsDraft {
 							lines = append(lines, key("V", "approve PR on GitHub"))
 						}
-						lines = append(lines, key("a", "queue or unqueue"), key("m", "change review mode"))
+						lines = append(lines, key("q", "queue or unqueue"), key("m", "change review mode"))
 						if m.queuePos(it.pr.Key()) > 0 {
 							lines = append(lines, key("<", "move review earlier"), key(">", "move review later"))
 						}
@@ -217,7 +217,7 @@ func (m model) actionAt(x, y int) (string, bool) {
 		return "", false
 	}
 	switch words[0] {
-	case "enter", "o", "L", "w", "y", "Y", "a", "m", "V", "<", ">", "U", "D":
+	case "enter", "o", "L", "w", "y", "Y", "q", "m", "V", "<", ">", "U", "D":
 		return words[0], true
 	}
 	return "", false
@@ -233,6 +233,8 @@ func keyMessage(k string) tea.KeyMsg {
 		return tea.KeyMsg{Type: tea.KeySpace}
 	case "esc":
 		return tea.KeyMsg{Type: tea.KeyEsc}
+	case "ctrl+c":
+		return tea.KeyMsg{Type: tea.KeyCtrlC}
 	default:
 		return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)}
 	}

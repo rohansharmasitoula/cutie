@@ -4,6 +4,11 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed
+
+- `q` queues or unqueues a review, in place of `a`; `a` does nothing now.
+- Quitting takes `ctrl+c` twice, as in omp and Claude Code: the first asks, a second within 2 seconds quits. `q` no longer quits.
+
 ## [0.6.1] - 2026-12-28
 
 ### Changed

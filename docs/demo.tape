@@ -40,4 +40,4 @@ Type "?" Sleep 3s
 Type "?" Sleep 1s
 
 Hide
-Type "q" Sleep 1s
+Ctrl+C Ctrl+C Sleep 1s

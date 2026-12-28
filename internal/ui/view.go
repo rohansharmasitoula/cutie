@@ -360,6 +360,14 @@ func (m model) footer() string {
 		}
 		keys = m.keyHints()
 	}
+	if m.quitArmed() {
+		const ask = "Press ctrl+c again to quit"
+		if m.mode == inputNone {
+			line1 = warn.Render(" " + ask)
+		} else { // line1 is the input being typed
+			keys = warn.Render(ask)
+		}
+	}
 	return utils.Fit(line1, m.width) + "\n" + utils.Fit(" "+keys, m.width)
 }
 
@@ -372,16 +380,16 @@ func (m model) keyHints() string {
 		return strings.Join([]string{key("V", "confirm approval"), key("esc", "cancel")}, "   ")
 	}
 	if m.history {
-		return strings.Join([]string{key("enter", "open event"), key("H", "close history"), key("q", "quit")}, "   ")
+		return strings.Join([]string{key("enter", "open event"), key("H", "close history"), key("ctrl+c ctrl+c", "quit")}, "   ")
 	}
 	if m.linkMode {
-		return strings.Join([]string{key("enter", "open linked PR"), key("o", "open offered link"), key("esc", "close"), key("q", "quit")}, "   ")
+		return strings.Join([]string{key("enter", "open linked PR"), key("o", "open offered link"), key("esc", "close"), key("ctrl+c ctrl+c", "quit")}, "   ")
 	}
 	if m.usageView {
-		return strings.Join([]string{key("U", "close usage"), key("[", "scroll up"), key("]", "scroll down"), key("q", "quit")}, "   ")
+		return strings.Join([]string{key("U", "close usage"), key("[", "scroll up"), key("]", "scroll down"), key("ctrl+c ctrl+c", "quit")}, "   ")
 	}
 	if _, _, ok := m.selectedAgent(); ok {
-		return strings.Join([]string{key("enter", "jump to agent"), key("x", "close agent"), key("esc", "back to the list"), key("?", "all keys"), key("q", "quit")}, "   ")
+		return strings.Join([]string{key("enter", "jump to agent"), key("x", "close agent"), key("esc", "back to the list"), key("?", "all keys"), key("ctrl+c ctrl+c", "quit")}, "   ")
 	}
 	if !m.wide() {
 		add("D", "details")
@@ -422,9 +430,9 @@ func (m model) keyHints() string {
 			if !p.Mine {
 				switch {
 				case m.queuePos(p.Key()) > 0:
-					add("a", "unqueue")
+					add("q", "unqueue")
 				case p.Status.Actionable():
-					add("a", "queue")
+					add("q", "queue")
 				}
 				if m.modeFor(*p) == agents.Autopilot {
 					add("m", "copilot")
@@ -447,7 +455,7 @@ func (m model) keyHints() string {
 	if !m.help {
 		add("?", "all keys")
 	}
-	add("q", "quit")
+	add("ctrl+c ctrl+c", "quit")
 	return strings.Join(ks, "   ")
 }
 
@@ -850,7 +858,7 @@ func helpLines() []string {
 		{"p", "send a prompt to the row's agent"},
 		{"x x", "close the row's agent pane (asks first)"},
 		{"w", "watch a PR: wake the agent on new feedback / a re-request"},
-		{"a", "queue a review: agents review one PR at a time (again to unqueue)"},
+		{"q", "queue a review: agents review one PR at a time (again to unqueue)"},
 		{"V V", "approve someone else's open non-draft PR after confirming its commit; esc cancels"},
 		{"m", "review mode of the PR: copilot waits for your OK, autopilot posts, approves / requests changes and opens follow-up issues (works mid-review)"},
 		{"o", "open the PR, issue or task in the browser"},
@@ -872,6 +880,7 @@ func helpLines() []string {
 		{"< / >", "move a queued review earlier or later"},
 		{"L", "choose a linked pull request on the selected issue"},
 		{"? / esc", "close help"},
+		{"ctrl+c ctrl+c", "quit (the first one asks)"},
 	}
 	var l []string
 	for _, r := range rows {

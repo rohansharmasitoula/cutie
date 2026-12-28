@@ -153,7 +153,7 @@ The mode goes out with each review prompt (`enter`, the queue, watchers). Switch
 | `p` | Send a prompt to the row's agent |
 | `x` `x` | Close the row's agent pane (the first `x` asks) |
 | `w` | Watch or unwatch the PR |
-| `a` | Add the PR you review to the review queue, or take it out |
+| `q` | Add the PR you review to the review queue, or take it out |
 | `V` `V` | Approve the selected eligible PR after reviewing the confirmation; `esc` cancels |
 | `m` | Switch the PR's review mode: copilot ↔ autopilot (also mid-review) |
 | `o` | Open the PR, issue or task in the browser; also confirms opening a linked PR unavailable in cutie |
@@ -172,7 +172,7 @@ The mode goes out with each review prompt (`enter`, the queue, watchers). Switch
 | `r` / `R` | Refresh / refresh and run the watchers now |
 | drag a border / `=` | Resize panels / reset sizes |
 | `?` | Help |
-| `q` | Quit |
+| `ctrl+c` `ctrl+c` | Quit: the first `ctrl+c` asks, a second within 2 seconds quits |
 
 ## How it works
 
@@ -187,7 +187,7 @@ The mode goes out with each review prompt (`enter`, the queue, watchers). Switch
 | Review | `new commits` | The author pushed after your last review but hasn't re-requested you; nothing to do yet |
 | Review | `reviewed` | You reviewed the current head |
 
-`enter`, `a` and the review queue only act on `to review` and `re-review`: a PR you review needs you only while GitHub lists you (or your team) as a requested reviewer.
+`enter`, `q` and the review queue only act on `to review` and `re-review`: a PR you review needs you only while GitHub lists you (or your team) as a requested reviewer.
 
 A PR is drawn as stacked when the same author's PR branch is its base. Shared branches (`main`, `staging`, `development`, …) never count.
 
@@ -213,7 +213,7 @@ herdr notifications fire when an agent starts waiting for you and when a watched
 
 ### Review queue
 
-`a` on a PR in the Review tab adds it to the review queue; a watcher does the same on re-request. The queue starts one review at a time and holds above `CUTIE_GUARD`. A PR leaves it as soon as an agent is reviewing it, however that agent was started. The Agents panel lists its order and the reason it is waiting; `<` and `>` reorder the selected review. A review without a clone stays queued until you confirm cloning it from its row. The queue survives restarts and only runs while cutie is open.
+`q` on a PR in the Review tab adds it to the review queue; a watcher does the same on re-request. The queue starts one review at a time and holds above `CUTIE_GUARD`. A PR leaves it as soon as an agent is reviewing it, however that agent was started. The Agents panel lists its order and the reason it is waiting; `<` and `>` reorder the selected review. A review without a clone stays queued until you confirm cloning it from its row. The queue survives restarts and only runs while cutie is open.
 
 ### Files
 
