@@ -4,6 +4,10 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed
+
+- Agents no longer move groups and PRs in the list, as they did since 0.5.0: rows jumped every time an agent started or stopped. Groups are in name order again, and a PR stays in its stack.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added

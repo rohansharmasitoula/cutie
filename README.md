@@ -17,7 +17,7 @@ cutie lists your open PRs and the PRs waiting for your review, tells you which o
 
 | | |
 |---|---|
-| 📋 **One place for PRs, issues and tasks** | Your open PRs, the ones waiting for your review and the issues assigned to you, in tabs grouped by repo or author, plus your ClickUp and Linear tasks if you turn them on. Stacked PRs nest under the PR they build on. Groups and PRs with an agent at work on them sit at the top; such a PR leaves its stack until the agent is done. |
+| 📋 **One place for PRs, issues and tasks** | Your open PRs, the ones waiting for your review and the issues assigned to you, in tabs grouped by repo or author, plus your ClickUp and Linear tasks if you turn them on. Stacked PRs nest under the PR they build on. |
 | 🎯 **Only what needs you** | A PR is flagged, with the reason, when a reviewer is waiting on your reply or commented after your last push. Threads you've already answered stay quiet. |
 | ⚡ **An agent in one keystroke** | Press `enter` on a PR, an issue or a ClickUp or Linear task: cutie opens the repo in herdr, starts a coding agent in its own tab and hands it the work. Press it again to jump there. For a missing review clone, confirm a clone agent first. |
 | 👀 **See every agent at work** | Each agent's status, cost and latest output, below the list and beside the PR's checks, reviewers and open threads. Point at one in the Agents panel to jump to its pane or close it. |

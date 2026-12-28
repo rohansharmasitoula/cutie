@@ -15,7 +15,6 @@ import (
 	"github.com/rohansharmasitoula/cutie/internal/tracker"
 	"os"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -617,10 +616,8 @@ var longLived = map[string]bool{
 }
 
 // items is the list as displayed: repo headers (when grouped) and PRs, with stacked
-// PRs (base branch = another listed PR's branch) indented under their parent. Groups
-// with an agent on one of their PRs come first, and inside a group so do those PRs, taken
-// out of their stack when the PR they build on has no agent; the rest keep their name
-// order and the sort.
+// PRs (base branch = another listed PR's branch) indented under their parent. Agents never
+// move rows: they start and settle all the time, and the list would keep jumping.
 func (m model) items() []item {
 	if m.tab == tabIssues {
 		return m.issueItems()
@@ -646,11 +643,6 @@ func (m model) items() []item {
 		byRepo[r] = append(byRepo[r], &prs[i])
 	}
 	sort.Strings(repos)
-	busyGroup := map[string]bool{}
-	for _, r := range repos {
-		busyGroup[r] = slices.ContainsFunc(byRepo[r], func(p *github.PR) bool { return m.busy(*p) })
-	}
-	sort.SliceStable(repos, func(i, j int) bool { return busyGroup[repos[i]] && !busyGroup[repos[j]] })
 	var out []item
 	for _, r := range repos {
 		group := byRepo[r]
@@ -658,15 +650,7 @@ func (m model) items() []item {
 		if m.collapsed[m.collapseKey(r)] {
 			continue
 		}
-		var active, rest []*github.PR
-		for _, p := range group {
-			if m.busy(*p) {
-				active = append(active, p)
-			} else {
-				rest = append(rest, p)
-			}
-		}
-		out = append(append(out, stacked(r, active)...), stacked(r, rest)...)
+		out = append(out, stacked(r, group)...)
 	}
 	return out
 }
@@ -825,15 +809,6 @@ func (m model) agentFor(p github.PR) (string, herdr.Agent, bool) {
 	name := agents.Name(p)
 	a, live := m.byName[name]
 	return name, a, live
-}
-
-// busy reports whether an agent is on p: starting, working or waiting for you.
-func (m model) busy(p github.PR) bool {
-	w := prWork(p)
-	if a, ok := m.byName[w.agent]; ok {
-		return a.Status == "working" || a.Status == "blocked"
-	}
-	return m.inflight[w.key]
 }
 
 // startCmd finds or creates the PR's pane and starts an agent there with the start prompt.
@@ -1253,8 +1228,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case prsMsg, tasksMsg: // new data can move rows: stay on the one selected
 		next.selectAgain(was)
 	default:
-		// An agent starting or settling moves its PR's group and stack to the top, so stay
-		// on the selected row unless this message moved the cursor or reshaped the list.
+		// An approval changes its PR's place in the list, so stay on the selected row unless
+		// this message moved the cursor or reshaped the list.
 		if next.cursor == m.cursor && next.tab == m.tab && next.filter == m.filter && next.grouped == m.grouped && next.byUser == m.byUser {
 			next.selectAgain(was)
 		}
