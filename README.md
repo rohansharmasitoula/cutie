@@ -157,6 +157,7 @@ The mode goes out with each review prompt (`enter`, the queue, watchers). Switch
 | `V` `V` | Approve the selected eligible PR after reviewing the confirmation; `esc` cancels |
 | `m` | Switch the PR's review mode: copilot ↔ autopilot (also mid-review) |
 | `o` | Open the PR, issue or task in the browser; also confirms opening a linked PR unavailable in cutie |
+| `y` / `Y` | Copy the PR's link / a Markdown link `[title](url)` |
 | `tab` / `1`–`5` | Mine / Review, then Issues / ClickUp / Linear as `CUTIE_TRACKERS` turns them on |
 | `D` / `[` / `]` | Toggle details in a small terminal / scroll the detail panel |
 | `H` / `A` / `U` | Open history / contextual actions and connection freshness / usage |

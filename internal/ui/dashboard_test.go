@@ -27,6 +27,26 @@ func TestRevealWorkUsesFullRepositoryIdentity(t *testing.T) {
 	}
 }
 
+// copyBackend records what cutie puts on the clipboard.
+type copyBackend struct {
+	backend
+	copied *[]string
+}
+
+func (b copyBackend) Copy(text string) error { *b.copied = append(*b.copied, text); return nil }
+
+func TestCopyPRLinkPlainAndMarkdown(t *testing.T) {
+	m := taskModel(t, config.Config{}, tabMine)
+	var copied []string
+	m.be = copyBackend{m.be, &copied}
+	m.mine = []github.PR{{Repo: "acme/api", RepoName: "api", Number: 7, Title: `[WIP] fix a\b] parser`, URL: "https://github.com/acme/api/pull/7", Mine: true}}
+	press(t, m, "y", "Y")
+	want := []string{"https://github.com/acme/api/pull/7", `[\[WIP\] fix a\\b\] parser](https://github.com/acme/api/pull/7)`}
+	if fmt.Sprint(copied) != fmt.Sprint(want) {
+		t.Fatalf("copied %q, want %q", copied, want)
+	}
+}
+
 func TestHistoryClickOpensExactItem(t *testing.T) {
 	m := taskModel(t, config.Config{}, tabMine)
 	m.width, m.height = 140, 32

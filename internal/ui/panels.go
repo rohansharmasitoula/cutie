@@ -61,7 +61,7 @@ func (m model) panelDetail(w int) (string, []string) {
 					lines = append(lines, key("L", "choose linked pull request"))
 				}
 				if it.pr != nil {
-					lines = append(lines, key("w", "watch or unwatch"))
+					lines = append(lines, key("w", "watch or unwatch"), key("y", "copy link"), key("Y", "copy Markdown link [title](url)"))
 					if !it.pr.Mine {
 						if !it.pr.IsDraft {
 							lines = append(lines, key("V", "approve PR on GitHub"))
@@ -213,7 +213,7 @@ func (m model) actionAt(x, y int) (string, bool) {
 		return "", false
 	}
 	switch words[0] {
-	case "enter", "o", "L", "w", "a", "m", "V", "<", ">", "U", "D":
+	case "enter", "o", "L", "w", "y", "Y", "a", "m", "V", "<", ">", "U", "D":
 		return words[0], true
 	}
 	return "", false
