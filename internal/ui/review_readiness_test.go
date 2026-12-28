@@ -2,8 +2,10 @@ package ui
 
 import (
 	"errors"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
@@ -53,6 +55,47 @@ func TestReadinessShowsReviewersChecksAndAllThreadComments(t *testing.T) {
 		if !strings.Contains(text, want) {
 			t.Errorf("review detail omitted %q", want)
 		}
+	}
+}
+
+func TestQQueuesAndOnlyASecondCtrlCQuits(t *testing.T) {
+	m := taskModel(t, config.Config{}, tabReview)
+	m.width, m.height = 140, 32
+	p := *m.selectedPR()
+	quits := func(cmd tea.Cmd) bool { // tea.Quit itself: running the tick would wait it out
+		return cmd != nil && reflect.ValueOf(cmd).Pointer() == reflect.ValueOf(tea.Quit).Pointer()
+	}
+	m.queue = []string{p.Key()}
+	m, cmd := press(t, m, "q")
+	if len(m.queue) != 0 || quits(cmd) {
+		t.Fatalf("q must take the PR out of the queue, not quit: queue %v", m.queue)
+	}
+	m, _ = press(t, m, "q")
+	if len(m.queue) != 1 {
+		t.Fatalf("q again must queue the PR: queue %v", m.queue)
+	}
+
+	ctrlC := func(m model) (model, tea.Cmd) {
+		next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyCtrlC})
+		return next.(model), cmd
+	}
+	m, cmd = ctrlC(m)
+	if quits(cmd) {
+		t.Fatal("the first ctrl+c must only ask")
+	}
+	if !strings.Contains(ansi.Strip(m.footer()), "Press ctrl+c again to quit") {
+		t.Fatal("the first ctrl+c must say how to quit")
+	}
+	m, _ = press(t, m, "down")
+	if m, cmd = ctrlC(m); quits(cmd) {
+		t.Fatal("another key between the two ctrl+c must cancel quitting")
+	}
+	m.quitUntil = time.Now().Add(-time.Millisecond)
+	if m, cmd = ctrlC(m); quits(cmd) {
+		t.Fatal("a ctrl+c after the window must only ask again")
+	}
+	if _, cmd = ctrlC(m); !quits(cmd) {
+		t.Fatal("two ctrl+c in a row must quit")
 	}
 }
 

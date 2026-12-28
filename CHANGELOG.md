@@ -8,6 +8,11 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 - `y` copies the selected PR's link and `Y` copies it as a Markdown link `[title](url)`; both are listed in the PR's actions (`A`).
 
+### Changed
+
+- `q` queues or unqueues a review, in place of `a`; `a` does nothing now.
+- Quitting takes `ctrl+c` twice, as in omp and Claude Code: the first asks, a second within 2 seconds quits. `q` no longer quits.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

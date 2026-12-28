@@ -77,6 +77,12 @@ type systemTickMsg struct{}
 type releaseTickMsg struct{}
 type flowerTickMsg struct{}
 
+// quitTickMsg redraws the footer once a first ctrl+c stops arming quit.
+type quitTickMsg struct{}
+
+// quitWindow is how long a first ctrl+c waits for the second one that quits.
+const quitWindow = 2 * time.Second
+
 // releaseMsg carries the latest release tag; "" when it couldn't be read (offline, or
 // no release yet), which is not worth an error line.
 type releaseMsg struct{ tag string }
@@ -222,6 +228,8 @@ type model struct {
 	agentsOffset int
 	// confirmClose is the agent awaiting a second `x` to close its pane.
 	confirmClose herdr.Agent
+	// quitUntil is when a first ctrl+c stops waiting for the second one that quits.
+	quitUntil time.Time
 	// pick is the open repo picker; lastRepo is the repo last picked per ClickUp list or
 	// Linear team (pickKey), offered first next time.
 	pick     *picker
@@ -1702,13 +1710,34 @@ func (m model) update(msg tea.Msg) (model, tea.Cmd) {
 			}
 		}
 
+	case quitTickMsg:
+		return m, nil
+
 	case tea.KeyMsg:
+		if msg.String() == "ctrl+c" {
+			return m.ctrlC()
+		}
+		m.quitUntil = time.Time{} // any other key cancels a pending quit
 		if m.mode != inputNone {
 			return m.updateInput(msg)
 		}
 		return m.updateKey(msg)
 	}
 	return m, nil
+}
+
+// ctrlC quits on a second ctrl+c within quitWindow, as omp and Claude Code do; the
+// first one only asks for it.
+func (m model) ctrlC() (model, tea.Cmd) {
+	if m.quitArmed() {
+		return m, tea.Quit
+	}
+	m.quitUntil = time.Now().Add(quitWindow)
+	return m, tea.Tick(quitWindow, func(time.Time) tea.Msg { return quitTickMsg{} })
+}
+
+func (m model) quitArmed() bool {
+	return time.Now().Before(m.quitUntil)
 }
 
 func (m model) updateInput(msg tea.KeyMsg) (model, tea.Cmd) {
@@ -1766,9 +1795,6 @@ func (m model) updateKey(msg tea.KeyMsg) (model, tea.Cmd) {
 		switch msg.String() {
 		case "V":
 			return m.confirmApproval()
-		case "q", "ctrl+c":
-			m.approvePrompt = nil
-			return m, tea.Quit
 		default:
 			m.approvePrompt = nil
 			m.detailOffset = 0
@@ -1786,8 +1812,6 @@ func (m model) updateKey(msg tea.KeyMsg) (model, tea.Cmd) {
 			return m, nil
 		}
 		switch msg.String() {
-		case "q", "ctrl+c":
-			return m, tea.Quit
 		case "esc", "L":
 			m.linkMode = false
 			m.detailOffset = 0
@@ -1821,8 +1845,6 @@ func (m model) updateKey(msg tea.KeyMsg) (model, tea.Cmd) {
 	}
 	if m.history {
 		switch msg.String() {
-		case "q", "ctrl+c":
-			return m, tea.Quit
 		case "esc", "H":
 			m.history = false
 			m.detailOffset = 0
@@ -1859,8 +1881,6 @@ func (m model) updateKey(msg tea.KeyMsg) (model, tea.Cmd) {
 	m = next
 	moved := true
 	switch msg.String() {
-	case "q", "ctrl+c":
-		return m, tea.Quit
 	case "x":
 		return m.closeAgent()
 	case "up", "k":
@@ -1947,7 +1967,7 @@ func (m model) updateKey(msg tea.KeyMsg) (model, tea.Cmd) {
 		m.copyPRLink(msg.String() == "Y")
 	case "m":
 		return m.toggleMode()
-	case "a":
+	case "q":
 		m = m.toggleQueue()
 	case "o":
 		if m.pendingURL != "" {
