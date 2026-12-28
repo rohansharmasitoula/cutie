@@ -783,6 +783,26 @@ func (m model) selectedPR() *github.PR {
 	return nil
 }
 
+// copyPRLink copies the selected PR's URL, or a Markdown link [title](url) when markdown.
+func (m *model) copyPRLink(markdown bool) {
+	p := m.selectedPR()
+	if p == nil {
+		return
+	}
+	text, what := p.URL, "link"
+	if markdown {
+		text, what = "["+markdownEscaper.Replace(p.Title)+"]("+p.URL+")", "Markdown link"
+	}
+	if err := m.be.Copy(text); err != nil {
+		m.setStatus("copy failed: "+err.Error(), true)
+		return
+	}
+	m.setStatus("Copied "+p.Key()+" "+what, false)
+}
+
+// markdownEscaper keeps brackets and backslashes in a title from ending the link text.
+var markdownEscaper = strings.NewReplacer(`\`, `\\`, `[`, `\[`, `]`, `\]`)
+
 // selectedWork is the selected row's PR or issue.
 func (m model) selectedWork() (work, bool) {
 	if it := m.selectedItem(); it != nil {
@@ -1923,6 +1943,8 @@ func (m model) updateKey(msg tea.KeyMsg) (model, tea.Cmd) {
 		}
 	case "w":
 		m = m.toggleWatch()
+	case "y", "Y":
+		m.copyPRLink(msg.String() == "Y")
 	case "m":
 		return m.toggleMode()
 	case "a":
