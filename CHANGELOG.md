@@ -4,6 +4,8 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
 ### Added
 
 - `y` copies the selected PR's link and `Y` copies it as a Markdown link `[title](url)`; both are listed in the PR's actions (`A`).
@@ -12,6 +14,10 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 - cutie no longer crashes on start when a PR has a review from a deleted GitHub account.
 - The message about a newer cutie could not be selected or copied. `c`, or a click on it in the help, the history or the footer, now copies the update command, or the download link for a release binary.
+
+### Security
+
+- Release binaries are built with Go 1.26.12, which fixes 30 known vulnerabilities in the Go standard library that cutie's code reaches. Building from source now needs Go 1.26.12 or newer; the `go` command downloads it by itself unless `GOTOOLCHAIN=local` is set.
 
 ## [0.5.0] - 2026-12-22
 
@@ -107,7 +113,8 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 - First release: the PR dashboard with herdr agents, Claude usage from omp, watchers, configurable prompts and agent kind, demo mode and CI.
 
-[Unreleased]: https://github.com/rohansharmasitoula/cutie/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/rohansharmasitoula/cutie/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/rohansharmasitoula/cutie/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/rohansharmasitoula/cutie/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/rohansharmasitoula/cutie/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/rohansharmasitoula/cutie/compare/v0.2.0...v0.3.0
