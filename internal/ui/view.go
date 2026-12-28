@@ -853,6 +853,7 @@ func helpLines() []string {
 		{"V V", "approve someone else's open non-draft PR after confirming its commit; esc cancels"},
 		{"m", "review mode of the PR: copilot waits for your OK, autopilot posts, approves / requests changes and opens follow-up issues (works mid-review)"},
 		{"o", "open the PR, issue or task in the browser"},
+		{"y / Y", "copy the PR's link / a Markdown link [title](url)"},
 		{"tab, 1–5", "Mine / Review, then Issues / ClickUp / Linear as CUTIE_TRACKERS turns them on"},
 		{"/", "filter by text (esc clears)"},
 		{"s", "sort: urgent → updated → waiting"},

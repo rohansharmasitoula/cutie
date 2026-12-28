@@ -4,6 +4,7 @@ import (
 	"os/exec"
 	"runtime"
 
+	"github.com/atotto/clipboard"
 	"github.com/rohansharmasitoula/cutie/internal/config"
 	"github.com/rohansharmasitoula/cutie/internal/github"
 	"github.com/rohansharmasitoula/cutie/internal/herdr"
@@ -38,6 +39,8 @@ type backend interface {
 	Close(pane string) error
 	Notify(title, body string) error
 	Open(url string) error
+	// Copy puts text on the system clipboard.
+	Copy(text string) error
 	// LatestRelease is the tag of cutie's newest GitHub release.
 	LatestRelease() (string, error)
 }
@@ -123,6 +126,9 @@ func (b *liveBackend) Open(url string) error {
 	return exec.Command(opener, url).Start()
 }
 
+// Copy puts text on the clipboard with pbcopy, wl-copy, xclip or xsel.
+func (b *liveBackend) Copy(text string) error { return clipboard.WriteAll(text) }
+
 // demoBackend serves the made-up data in demo.go and only pretends to act.
 type demoBackend struct {
 	mine, review []github.PR
@@ -155,4 +161,5 @@ func (b *demoBackend) Focus(string) error                  { return nil }
 func (b *demoBackend) Close(string) error                  { return nil }
 func (b *demoBackend) Notify(string, string) error         { return nil }
 func (b *demoBackend) Open(string) error                   { return nil }
+func (b *demoBackend) Copy(string) error                   { return nil }
 func (b *demoBackend) LatestRelease() (string, error)      { return "", nil }
