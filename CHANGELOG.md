@@ -4,6 +4,8 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-28
+
 ### Changed
 
 - Agents no longer move groups and PRs in the list, as they did since 0.5.0: rows jumped every time an agent started or stopped. Groups are in name order again, and a PR stays in its stack.
@@ -117,7 +119,8 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 
 - First release: the PR dashboard with herdr agents, Claude usage from omp, watchers, configurable prompts and agent kind, demo mode and CI.
 
-[Unreleased]: https://github.com/rohansharmasitoula/cutie/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/rohansharmasitoula/cutie/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/rohansharmasitoula/cutie/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/rohansharmasitoula/cutie/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/rohansharmasitoula/cutie/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/rohansharmasitoula/cutie/compare/v0.3.0...v0.4.0
