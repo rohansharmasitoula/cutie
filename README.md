@@ -60,7 +60,7 @@ Or download a binary for macOS or Linux (Intel or ARM) from [Releases](https://g
 
 ### Updating
 
-cutie checks for a newer release when it starts and every 12 hours. When there is one, the top bar shows `⬆ vX.Y.Z available`; history (`H`) and help (`?`) show how to update. `cutie --version` shows what you have.
+cutie checks for a newer release when it starts and every 12 hours. When there is one, the top bar shows `⬆ vX.Y.Z available`; history (`H`) and help (`?`) show how to update, and `c` or a click on the message copies the command (or the download link, for a release binary). `cutie --version` shows what you have.
 
 To hear about new versions, open the repo on GitHub and choose **Watch → Custom → Releases**. Each release lists its changes, and [CHANGELOG.md](CHANGELOG.md) keeps the full history, including what's merged but not released yet.
 
@@ -158,6 +158,7 @@ The mode goes out with each review prompt (`enter`, the queue, watchers). Switch
 | `m` | Switch the PR's review mode: copilot ↔ autopilot (also mid-review) |
 | `o` | Open the PR, issue or task in the browser; also confirms opening a linked PR unavailable in cutie |
 | `y` / `Y` | Copy the PR's link / a Markdown link `[title](url)` |
+| `c` | Copy the update command or download link, when a newer cutie is out |
 | `tab` / `1`–`5` | Mine / Review, then Issues / ClickUp / Linear as `CUTIE_TRACKERS` turns them on |
 | `D` / `[` / `]` | Toggle details in a small terminal / scroll the detail panel |
 | `H` / `A` / `U` | Open history / contextual actions and connection freshness / usage |

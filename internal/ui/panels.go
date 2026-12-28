@@ -110,6 +110,10 @@ func (m *model) openEvent(i int) {
 		}
 		return
 	}
+	if e.Copy != "" {
+		m.copyText(e.Copy)
+		return
+	}
 	m.setStatus("This event has no destination", false)
 }
 

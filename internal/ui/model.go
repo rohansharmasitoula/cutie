@@ -1535,7 +1535,7 @@ func (m model) update(msg tea.Msg) (model, tea.Cmd) {
 	case releaseMsg:
 		if msg.tag != m.latest && newerRelease(m.cfg.Version, msg.tag) {
 			m.latest = msg.tag
-			m.addEvents(Event{At: time.Now(), Kind: EventGood, Text: fmt.Sprintf("cutie %s is out (you have %s): %s", msg.tag, m.cfg.Version, updateHint(m.cfg.ReleaseBuild))})
+			m.addEvents(Event{At: time.Now(), Kind: EventGood, Text: fmt.Sprintf("cutie %s is out (you have %s): %s", msg.tag, m.cfg.Version, updateHint(m.cfg.ReleaseBuild)), Copy: updateCommand(m.cfg.ReleaseBuild)})
 		}
 
 	case dispatchMsg:
@@ -1598,6 +1598,10 @@ func (m model) update(msg tea.Msg) (model, tea.Cmd) {
 		if msg.Button == tea.MouseButtonLeft && msg.Action == tea.MouseActionPress {
 			if k, ok := m.actionAt(msg.X, msg.Y); ok {
 				return m.updateKey(keyMessage(k))
+			}
+			if m.updateAt(msg.X, msg.Y) {
+				m.copyUpdate()
+				return m, nil
 			}
 		}
 		switch {
@@ -1832,6 +1836,8 @@ func (m model) updateKey(msg tea.KeyMsg) (model, tea.Cmd) {
 			m.historyCursor = min(max(len(m.events)-1, 0), m.historyCursor+1)
 		case "enter":
 			m.openEvent(m.historyCursor)
+		case "c":
+			m.copyUpdate()
 		}
 		if !m.history {
 			return m, m.tailCmd()
@@ -1945,6 +1951,8 @@ func (m model) updateKey(msg tea.KeyMsg) (model, tea.Cmd) {
 		m = m.toggleWatch()
 	case "y", "Y":
 		m.copyPRLink(msg.String() == "Y")
+	case "c":
+		m.copyUpdate()
 	case "m":
 		return m.toggleMode()
 	case "a":

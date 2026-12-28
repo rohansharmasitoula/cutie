@@ -21,6 +21,7 @@ type Event struct {
 	Text  string
 	Key   string
 	Agent string
+	Copy  string // what opening the event copies, when it leads nowhere else
 }
 
 const maxEvents = 100

@@ -13,6 +13,11 @@ Notable changes to cutie. The format follows [Keep a Changelog](https://keepacha
 ### Fixed
 
 - cutie no longer crashes on start when a PR has a review from a deleted GitHub account.
+- The message about a newer cutie could not be selected or copied. `c`, or a click on it in the help, the history or the footer, now copies the update command, or the download link for a release binary.
+
+### Security
+
+- Release binaries are built with Go 1.26.12, which fixes 30 known vulnerabilities in the Go standard library that cutie's code reaches. Building from source now needs Go 1.26.12 or newer; the `go` command downloads it by itself unless `GOTOOLCHAIN=local` is set.
 
 ## [0.5.0] - 2026-12-22
 
